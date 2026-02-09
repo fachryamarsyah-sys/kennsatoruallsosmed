@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SABAR PLENGER LOADING</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+:root{
+  --text:#00ff9c;
+  --panel:rgba(0,255,156,.08);
+  --border:#00ff9c;
+  --glow:#00ff9c;
+  --alert:#ff0033;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Share Tech Mono',monospace}
+html,body{width:100%;height:100%;background:#000;color:var(--text);overflow:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+
+/* LOADING */
+#loading{
+  position:fixed;inset:0;z-index:1000;
+  display:flex;flex-direction:column;
+  justify-content:center;align-items:center;
+  background:#000;
+}
+#loading h1{
+  font-size:42px;
+  letter-spacing:4px;
+  text-shadow:0 0 25px var(--glow);
+}
+#progress{
+  font-size:46px;
+  margin-top:12px;
+}
+
+/* PANIC */
+#panic{
+  position:fixed;inset:0;z-index:1100;
+  display:none;justify-content:center;align-items:center;
+  background:#000;
+}
+.pbox{
+  border:1px solid var(--alert);
+  padding:26px;
+  box-shadow:0 0 45px var(--alert);
+}
+.ptitle{
+  color:var(--alert);
+  font-size:34px;
+  text-align:center;
+  margin-bottom:14px;
+  text-shadow:0 0 30px var(--alert);
+}
+#ptext{
+  color:#ff6b6b;
+  font-size:14px;
+  line-height:1.7;
+  letter-spacing:2px;
+}
+.blink{animation:blink .8s infinite}
+@keyframes blink{50%{opacity:.3}}
+
+/* DASHBOARD */
+.container{
+  position:fixed;inset:0;
+  display:flex;justify-content:center;align-items:center;
+  z-index:2;
+  clip-path:circle(0% at 50% 50%);
+  transition:clip-path 1.2s ease-out;
+}
+.container.active{
+  clip-path:circle(150% at 50% 50%);
+}
+.panel{
+  width:90%;max-width:440px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:24px;
+  box-shadow:0 0 40px var(--glow);
+  text-align:center;
+}
+.logo img{
+  width:110px;border-radius:50%;
+  filter:drop-shadow(0 0 20px var(--glow));
+}
+h3{text-shadow:0 0 12px var(--glow)}
+.sub{font-size:12px;opacity:.85;margin-bottom:15px}
+
+.menu{display:flex;flex-direction:column;gap:10px}
+.menu a,.btn{
+  color:var(--text);
+  text-decoration:none;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.04);
+  transition:.25s;
+}
+.menu a:hover,.btn:hover{
+  background:var(--border);
+  color:#000;
+  box-shadow:0 0 25px var(--glow);
+}
+audio{display:none}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<!-- LOADING -->
+<div id="loading">
+  <h1>SABAR PLENGER LAGI LOADING</h1>
+  <div id="progress">0%</div>
+</div>
+
+<!-- PANIC TRACK -->
+<div id="panic">
+  <div class="pbox">
+    <div class="ptitle">⚠ SOMEONE GET YOUR IP ⚠</div>
+    <div id="ptext"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="container" id="dashboard">
+  <div class="panel">
+    <div class="logo">
+      <img src="https://uncomfortable-coral-fikl2zkpml.edgeone.app/20260127_210914.jpg">
+    </div>
+    <h3>KENNSTOREID</h3>
+    <div class="sub">SOSMED</div>
+
+    <div class="menu">
+      <a href="https://wa.me/+62895402454328" target="_blank">WHATSAPP UTAMA</a>
+      <a href="https://wa.me/+6283182576621" target="_blank">WHATSAPP CADANGAN</a>
+      <a href="https://www.tiktok.com/@kennstoreid1" target="_blank">TIKTOK</a>
+      <a href="https://www.instagram.com/kennstoreid1" target="_blank">INSTAGRAM</a>
+      <a href="https://www.youtube.com/@kennstoreid" target="_blank">YOUTUBE</a>
+      <a href="https://chat.whatsapp.com/E9fDaz3GUI1KH1Rnke0tyX?mode=gi_t" target="_blank">GRUP V¹ BY KENNSTOREID</a>
+      <a href="https://ig.me/j/AbYZvrYIPfc94MVm/" target="_blank">GRUP INSTAGRAM</a>
+      <a href="https://whatsapp.com/channel/0029VbBE3Sa4NVikUHTW0b2D" target="_blank">SALURAN STOK & TESTI</a>
+    </div>
+
+    <button class="btn" onclick="music.play()">▶ NYALAIN MUSIKNYA JANGAN MANJA</button>
+  </div>
+</div>
+
+<audio id="music" loop>
+  <source src="https://weekly-azure-datk7hlz08.edgeone.app/DJ%20BETTER%20WHEN%20I%27M%20DANCING__MEGHAN%20TRAINOR%20_%20VIRAL%20TIKTOK%20-%20KHARIS%20SOPAN%20RMX__%20[Yn8kZKDPFqg].mp3">
+</audio>
+
+<script>
+/* LOADING FLOW */
+let p=0;
+const progress=document.getElementById("progress");
+const loading=document.getElementById("loading");
+const panic=document.getElementById("panic");
+const ptext=document.getElementById("ptext");
+const dash=document.getElementById("dashboard");
+const music=document.getElementById("music");
+
+const panicLines=[
+">> Someone Tracking Your IP ..........",
+">> Someone Tracking Your Browser .....",
+">> Someone Tracking Your Location Full",
+">> Someone Tracking Your Password ...."
+];
+
+const loader=setInterval(()=>{
+  p++;
+  progress.textContent=p+"%";
+  if(p>=100){
+    clearInterval(loader);
+    loading.style.display="none";
+    document.title="YOU GET HACK!";
+    showPanic();
+  }
+},55);
+
+function showPanic(){
+  panic.style.display="flex";
+  let i=0,j=0;
+  ptext.innerHTML="";
+  function type(){
+    if(i<panicLines.length){
+      if(j<panicLines[i].length){
+        ptext.innerHTML+=panicLines[i][j++];
+        setTimeout(type,40);
+      }else{
+        ptext.innerHTML+="<br>";
+        i++;j=0;
+        setTimeout(type,400);
+      }
+    }else{
+      ptext.classList.add("blink");
+      setTimeout(()=>{
+        panic.style.display="none";
+        document.title="SOSMED KENTY";
+        dash.classList.add("active");
+        music.play().catch(()=>{});
+      },1600);
+    }
+  }
+  type();
+}
+
+/* MATRIX */
+const c=document.getElementById("matrix");
+const x=c.getContext("2d");
+function resize(){c.width=innerWidth;c.height=innerHeight}
+resize();addEventListener("resize",resize);
+const letters="01KENNHACK∞";
+const fs=14;
+let drops=Array.from({length:Math.floor(c.width/fs)},()=>1);
+setInterval(()=>{
+  x.fillStyle="rgba(0,0,0,.05)";
+  x.fillRect(0,0,c.width,c.height);
+  x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--text");
+  x.font=fs+"px monospace";
+  drops.forEach((y,i)=>{
+    const t=letters[Math.floor(Math.random()*letters.length)];
+    x.fillText(t,i*fs,y*fs);
+    if(y*fs>c.height&&Math.random()>0.98)drops[i]=0;
+    drops[i]++;
+  });
+},33);
+</script>
+
+</body>
+  </html>
+  
